@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getRazorpayPaymentMode } from "@/lib/razorpay";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { MembershipCheckout } from "@/components/membership/membership-checkout";
@@ -10,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Membership Plans",
   description:
-    "Affordable FITROOT memberships starting at ₹0 (Free), ₹199/month (Digital), and ₹399/month (Hybrid) with Razorpay checkout.",
+    "Affordable FITROOT memberships starting at ₹0 (Free), ₹199/month (Digital), and ₹399/month (Hybrid) — activate instantly.",
 };
 
 export default async function MembershipPage() {
@@ -46,7 +45,6 @@ export default async function MembershipPage() {
           }))}
           currentTier={user?.activeTier ?? null}
           isLoggedIn={Boolean(user)}
-          paymentMode={getRazorpayPaymentMode()}
         />
       </main>
       <Footer />

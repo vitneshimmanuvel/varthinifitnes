@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Separate dev and production build caches so running `next build` while
+  // `next dev` is open can't corrupt the dev server ("Cannot find module './1234.js'").
+  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

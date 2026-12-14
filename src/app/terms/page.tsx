@@ -23,7 +23,7 @@ export default async function TermsPage() {
           <section className="space-y-2">
             <h2 className="font-display text-lg font-semibold text-[#17211B]">2. Subscriptions & Billing</h2>
             <p>
-              Paid memberships (Digital and Hybrid) activate only after verified Razorpay payment confirmation. You may cancel renewal at any time from your account dashboard; access continues until the end of the active billing period.
+              Paid memberships (Digital and Hybrid) activate instantly from the Membership page. You may cancel renewal at any time from your account dashboard; access continues until the end of the active billing period.
             </p>
           </section>
           <section className="space-y-2">

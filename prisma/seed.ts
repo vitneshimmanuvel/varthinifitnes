@@ -157,7 +157,7 @@ async function main() {
       },
     });
     await prisma.payment.upsert({
-      where: { razorpayOrderId: "order_seed_fitroot_001" },
+      where: { razorpayOrderId: "FR-SEED0001" },
       update: {},
       create: {
         userId: demoMember.id,
@@ -167,7 +167,7 @@ async function main() {
         amountInr: 199,
         amountPaise: 19900,
         status: "CAPTURED",
-        razorpayOrderId: "order_seed_fitroot_001",
+        razorpayOrderId: "FR-SEED0001",
         razorpayPaymentId: "pay_seed_fitroot_001",
         verifiedAt: new Date(),
       },
@@ -689,7 +689,7 @@ async function main() {
         },
         {
           question: "How are payments secured?",
-          answer: "All paid memberships are processed via Razorpay and activated only after cryptographic signature verification on our backend server.",
+          answer: "Pick a plan on the Membership page and it activates instantly. Prices are always calculated on our server, and you can cancel renewal anytime from your dashboard.",
         },
       ],
     },

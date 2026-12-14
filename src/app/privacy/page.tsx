@@ -23,13 +23,13 @@ export default async function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="font-display text-lg font-semibold text-[#17211B]">2. How We Use Information</h2>
             <p>
-              Your data powers workout progress tracking, community event seat confirmations, subscription billing via Razorpay, and essential account notifications. We never sell personal data to third parties.
+              Your data powers workout progress tracking, community event seat confirmations, membership plan management, and essential account notifications. We never sell personal data to third parties.
             </p>
           </section>
           <section className="space-y-2">
             <h2 className="font-display text-lg font-semibold text-[#17211B]">3. Security & Retention</h2>
             <p>
-              Passwords are stored using strong adaptive bcrypt hashing, sessions use HTTP-only cookies, and payment card or UPI credentials are handled directly by Razorpay without touching FITROOT servers.
+              Passwords are stored using strong adaptive bcrypt hashing, sessions use HTTP-only cookies, and FITROOT never stores card or UPI credentials.
             </p>
           </section>
           <section className="space-y-2">

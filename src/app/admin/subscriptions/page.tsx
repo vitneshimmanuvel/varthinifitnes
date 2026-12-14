@@ -76,7 +76,7 @@ export default async function AdminSubscriptionsPage() {
       <Card className="overflow-hidden">
         <div className="border-b border-[#ECEFE9] px-6 py-4">
           <h2 className="font-display text-lg font-bold text-[#123D2C]">
-            Razorpay Payment Ledger ({payments.length})
+            Billing Ledger ({payments.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
@@ -86,7 +86,7 @@ export default async function AdminSubscriptionsPage() {
                 <th className="px-6 py-3">Date</th>
                 <th className="px-6 py-3">Member</th>
                 <th className="px-6 py-3">Amount</th>
-                <th className="px-6 py-3">Order / Payment ID</th>
+                <th className="px-6 py-3">Reference</th>
                 <th className="px-6 py-3">Status</th>
               </tr>
             </thead>
@@ -104,7 +104,7 @@ export default async function AdminSubscriptionsPage() {
                     {formatInr(p.amountInr)}
                   </td>
                   <td className="px-6 py-3.5 font-mono text-xs text-[#5A675F]">
-                    {p.razorpayPaymentId || p.razorpayOrderId}
+                    {p.razorpayOrderId}
                   </td>
                   <td className="px-6 py-3.5">
                     <Badge
@@ -116,7 +116,7 @@ export default async function AdminSubscriptionsPage() {
                           : "neutral"
                       }
                     >
-                      {p.status}
+                      {p.status === "CAPTURED" ? "PAID" : p.status}
                     </Badge>
                   </td>
                 </tr>

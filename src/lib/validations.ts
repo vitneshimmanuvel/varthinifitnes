@@ -136,15 +136,9 @@ export const nutritionAdminSchema = z.object({
   isPublished: z.boolean().default(true),
 });
 
-export const createOrderSchema = z.object({
+export const activatePlanSchema = z.object({
   tier: z.enum(["DIGITAL", "HYBRID"]),
   billingCycle: z.enum(["MONTHLY", "YEARLY"]),
-});
-
-export const verifyPaymentSchema = z.object({
-  razorpayOrderId: z.string().min(1),
-  razorpayPaymentId: z.string().min(1),
-  razorpaySignature: z.string().min(1),
 });
 
 export const siteContentSchema = z.object({

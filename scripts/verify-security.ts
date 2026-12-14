@@ -123,63 +123,28 @@ async function runTests() {
   assert.strictEqual(compRes.status, 201, "Workout completion failed");
   check("Workout favourite toggle & completion persistence verified in PostgreSQL");
 
-  // 5. Payment security: Razorpay Demo Sandbox HMAC verification & forged signature rejection
-  const orderRes = await fetch(`${BASE_URL}/api/payments/create-order`, {
+  // 5. Plan activation: tier validation + authoritative server price
+  const badPlan = await fetch(`${BASE_URL}/api/subscriptions/activate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: memberCookie },
+    body: JSON.stringify({ tier: "ADMIN", billingCycle: "MONTHLY" }),
+  });
+  assert.strictEqual(badPlan.status, 400, `Expected 400 on invalid tier, got ${badPlan.status}`);
+
+  const anonPlan = await fetch(`${BASE_URL}/api/subscriptions/activate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tier: "HYBRID", billingCycle: "MONTHLY" }),
+  });
+  assert.strictEqual(anonPlan.status, 401, `Expected 401 for anonymous activation, got ${anonPlan.status}`);
+
+  const goodPlan = await fetch(`${BASE_URL}/api/subscriptions/activate`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Cookie: memberCookie },
     body: JSON.stringify({ tier: "HYBRID", billingCycle: "MONTHLY" }),
   });
-  assert.strictEqual(orderRes.status, 200, `Expected 200 in RAZORPAY_DEMO_MODE, got ${orderRes.status}`);
-  const orderData = (await orderRes.json()) as { mode: string; orderId: string; amountInr: number };
-  assert.strictEqual(orderData.mode, "demo", "Expected demo mode order");
-  assert.strictEqual(orderData.amountInr, 399, "Expected authoritative server INR price 399");
-
-  const badVerify = await fetch(`${BASE_URL}/api/payments/verify`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Cookie: memberCookie },
-    body: JSON.stringify({
-      razorpayOrderId: orderData.orderId,
-      razorpayPaymentId: "pay_demo_fake1234",
-      razorpaySignature: "forged_sig",
-    }),
-  });
-  assert.strictEqual(badVerify.status, 400, `Expected 400 on forged payment signature, got ${badVerify.status}`);
-
-  // Create fresh demo order & complete full HMAC-verified flow
-  const orderRes2 = await fetch(`${BASE_URL}/api/payments/create-order`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Cookie: memberCookie },
-    body: JSON.stringify({ tier: "HYBRID", billingCycle: "MONTHLY" }),
-  });
-  const orderData2 = (await orderRes2.json()) as { orderId: string };
-  const demoAuth = await fetch(`${BASE_URL}/api/payments/demo-authorize`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Cookie: memberCookie },
-    body: JSON.stringify({ orderId: orderData2.orderId, outcome: "success", method: "UPI" }),
-  });
-  assert.strictEqual(demoAuth.status, 200, "Demo authorize failed");
-  const authPayload = (await demoAuth.json()) as {
-    razorpayOrderId: string;
-    razorpayPaymentId: string;
-    razorpaySignature: string;
-  };
-  const goodVerify = await fetch(`${BASE_URL}/api/payments/verify`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Cookie: memberCookie },
-    body: JSON.stringify(authPayload),
-  });
-  assert.strictEqual(goodVerify.status, 200, `Expected 200 on HMAC-verified demo payment, got ${goodVerify.status}`);
-
-  const badWebhook = await fetch(`${BASE_URL}/api/webhooks/razorpay`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-razorpay-signature": "forged_signature",
-    },
-    body: JSON.stringify({ event: "payment.captured" }),
-  });
-  assert.strictEqual(badWebhook.status, 400, `Expected 400 on forged webhook, got ${badWebhook.status}`);
-  check("Razorpay Demo Sandbox order, HMAC-SHA256 verification, and forged signature/webhook rejection (400)");
+  assert.strictEqual(goodPlan.status, 200, `Expected 200 on plan activation, got ${goodPlan.status}`);
+  check("Plan activation: invalid tier (400), anonymous (401), and member activation (200)");
 
   // 6. Admin login + Analytics + all 7 Admin pages
   const adminLogin = await fetch(`${BASE_URL}/api/auth/login`, {
@@ -230,7 +195,7 @@ async function main() {
   const nextBin = path.resolve(process.cwd(), "node_modules/next/dist/bin/next");
   const nextProc = spawn(process.execPath, [nextBin, "start", "-H", "127.0.0.1", "-p", String(APP_PORT)], {
     stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, DATABASE_URL: DB_URL, DIRECT_URL: DB_URL, RAZORPAY_DEMO_MODE: "true" },
+    env: { ...process.env, DATABASE_URL: DB_URL, DIRECT_URL: DB_URL },
   });
 
   nextProc.stderr?.on("data", (d) => {

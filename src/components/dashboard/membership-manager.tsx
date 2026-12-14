@@ -214,7 +214,7 @@ export function MembershipManager({
                       {formatInr(p.amountInr)}
                     </td>
                     <td className="px-6 py-3.5 font-mono text-xs text-[#5A675F]">
-                      {p.razorpayPaymentId || p.razorpayOrderId}
+                      {p.razorpayOrderId}
                     </td>
                     <td className="px-6 py-3.5">
                       <Badge
@@ -226,7 +226,7 @@ export function MembershipManager({
                             : "neutral"
                         }
                       >
-                        {p.status}
+                        {p.status === "CAPTURED" ? "PAID" : p.status}
                       </Badge>
                     </td>
                   </tr>
