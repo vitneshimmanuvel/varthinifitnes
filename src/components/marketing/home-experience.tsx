@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -23,6 +24,12 @@ import {
   StaggerGrid,
   StaggerItem,
 } from "@/components/ui/motion";
+import {
+  AthleticPulseHud,
+  InteractiveEcosystemShowcase,
+  ScrollProgressBar,
+  TiltImageFrame,
+} from "@/components/marketing/motion-graphics";
 import { FaqAccordion, type FaqItem } from "@/components/marketing/faq-accordion";
 import { cn, formatDateTime, formatInr } from "@/lib/utils";
 
@@ -75,8 +82,6 @@ interface HomeExperienceProps {
   faqs: FaqItem[];
 }
 
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
 export function HomeExperience({
   isLoggedIn,
   workouts,
@@ -85,6 +90,16 @@ export function HomeExperience({
   testimonials,
   faqs,
 }: HomeExperienceProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Scroll-driven depth parallax for hero mosaic columns
+  const primaryY = useTransform(heroScroll, [0, 1], [0, -34]);
+  const secondaryY = useTransform(heroScroll, [0, 1], [0, 28]);
+
   const pillars = [
     {
       index: "01",
@@ -124,38 +139,42 @@ export function HomeExperience({
 
   return (
     <main className="flex-1 pb-24 md:pb-0">
+      <ScrollProgressBar />
+
       {/* =====================================================================
-          HERO — EDITORIAL ASYMMETRIC MOSAIC WITH KINETIC IMAGE WRAPPERS
+          HERO — PARALLAX 3D-TILT MOSAIC + ANIMATED ATHLETIC MOTION-GRAPHIC HUD
       ===================================================================== */}
-      <section className="relative overflow-hidden bg-[#F7F9F5]">
-        {/* Subtle architectural grid backdrop */}
+      <section ref={heroRef} className="relative overflow-hidden bg-[#F7F9F5]">
+        {/* Architectural grid backdrop + subtle kinetic lime ambient glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(18,61,44,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,61,44,0.035)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_70%_at_50%_30%,#000_55%,transparent_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(18,61,44,0.038)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,61,44,0.038)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_75%_75%_at_50%_25%,#000_55%,transparent_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-10 h-[420px] w-[420px] rounded-full bg-[#B7F36B]/20 blur-[110px]"
         />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
-          {/* Left Editorial Copy */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: EASE }}
-            className="space-y-6 lg:col-span-6"
-          >
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#CBD8CE] bg-white px-4 py-1.5 shadow-[0_1px_2px_rgba(18,61,44,0.04)]">
-              <span className="h-2 w-2 rounded-full bg-[#B7F36B] ring-4 ring-[#B7F36B]/30" />
-              <span className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[#123D2C]">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
+          {/* Left Editorial Copy (SSR-safe immediate visibility + CSS animate-fade-up) */}
+          <div className="animate-fade-up space-y-6 lg:col-span-6">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#CBD8CE] bg-white px-4 py-1.5 shadow-[0_2px_10px_rgba(18,61,44,0.05)]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#B7F36B] ring-4 ring-[#B7F36B]/35" />
+              <span className="font-display text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#123D2C]">
                 Fitness that fits your life.
               </span>
             </div>
 
-            <h1 className="font-display text-[2.55rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-[#123D2C] sm:text-5xl lg:text-[3.85rem]">
+            <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.01] tracking-[-0.038em] text-[#123D2C] sm:text-5xl lg:text-[4rem]">
               Your Fitness Journey Starts{" "}
               <span className="relative inline-block">
                 <span className="relative z-10">Here.</span>
-                <span
+                <motion.span
                   aria-hidden="true"
-                  className="absolute bottom-1.5 left-0 -z-0 h-3 w-full rounded-sm bg-[#B7F36B]/75 sm:bottom-2 sm:h-3.5"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute bottom-1.5 left-0 -z-0 h-3 w-full origin-left rounded-sm bg-[#B7F36B]/80 sm:bottom-2 sm:h-4"
                 />
               </span>
             </h1>
@@ -167,22 +186,22 @@ export function HomeExperience({
             <div className="flex flex-col gap-3 pt-1 sm:flex-row">
               <Link
                 href={isLoggedIn ? "/dashboard" : "/signup"}
-                className="group inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-[#123D2C] px-7 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(18,61,44,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19503A] hover:shadow-[0_18px_36px_-10px_rgba(18,61,44,0.65)] active:scale-[0.98]"
+                className="group inline-flex h-[54px] items-center justify-center gap-2.5 rounded-full bg-[#123D2C] px-7 text-sm font-bold text-white shadow-[0_14px_30px_-10px_rgba(18,61,44,0.58)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19503A] hover:shadow-[0_20px_40px_-10px_rgba(18,61,44,0.7)] active:scale-[0.98]"
               >
                 Start Your Journey
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B7F36B] text-[#123D2C] transition-transform duration-300 group-hover:translate-x-0.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B7F36B] text-[#123D2C] transition-transform duration-300 group-hover:translate-x-1">
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
               <Link
                 href="/membership"
-                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-[#C3D2C7] bg-white px-7 text-sm font-semibold text-[#123D2C] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#123D2C] hover:bg-[#F2F7F4]"
+                className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full border border-[#C3D2C7] bg-white px-7 text-sm font-bold text-[#123D2C] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#123D2C] hover:bg-[#F2F7F4]"
               >
                 Explore Memberships
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 border-t border-[#DCE5DE] pt-6 sm:gap-6">
+            <div className="grid grid-cols-3 gap-3 border-t border-[#DCE5DE] pt-6 sm:gap-5">
               {[
                 { val: "₹0", label: "Starter Tier" },
                 { val: "15–40m", label: "Home Sessions" },
@@ -190,7 +209,7 @@ export function HomeExperience({
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-[#E2EAE4] bg-white/80 px-3.5 py-3 transition-colors hover:border-[#123D2C]/25 sm:px-4"
+                  className="fitroot-card-interactive rounded-2xl border border-[#DFE8E1] bg-white px-3.5 py-3.5 sm:px-4"
                 >
                   <p className="font-display text-xl font-extrabold text-[#123D2C] sm:text-2xl">
                     {stat.val}
@@ -201,85 +220,86 @@ export function HomeExperience({
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Sculpted 3-Image Editorial Bento Mosaic */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.12, ease: EASE }}
-            className="grid grid-cols-12 gap-3.5 sm:gap-4 lg:col-span-6"
-          >
-            {/* Main Studio Editorial Hero Frame */}
-            <div className="col-span-12 sm:col-span-8">
-              <ImageFrame
+          {/* Right Scroll-Parallax 3D-Tilt Editorial Mosaic + Floating Athletic HUD */}
+          <div className="relative grid grid-cols-12 gap-3.5 sm:gap-4 lg:col-span-6">
+            <motion.div style={{ y: primaryY }} className="relative col-span-12 sm:col-span-8">
+              <TiltImageFrame
                 src="/images/hero-editorial-studio.jpg"
                 alt="Guided strength and mobility training at FITROOT"
-                aspectClassName="aspect-[4/3] sm:aspect-[4/4.6]"
+                aspectClassName="aspect-[4/3] sm:aspect-[4/4.7]"
                 priority
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 66vw, 35vw"
               >
                 <div className="absolute left-4 top-4 z-10">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold tracking-wide text-[#123D2C] backdrop-blur-md">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-extrabold tracking-wide text-[#123D2C] backdrop-blur-md">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#123D2C]" />
                     DIGITAL + HYBRID
                   </span>
                 </div>
-                <div className="absolute inset-x-4 bottom-4 z-10 flex items-end justify-between gap-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/img:-translate-y-1">
+                <div className="absolute inset-x-4 bottom-4 z-10 flex items-end justify-between gap-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tilt:-translate-y-1">
                   <div>
-                    <p className="font-display text-lg font-bold text-white">
+                    <p className="font-display text-lg font-extrabold text-white">
                       Guided Home Strength
                     </p>
-                    <p className="text-xs font-medium text-[#B7F36B]">
+                    <p className="text-xs font-semibold text-[#B7F36B]">
                       From ₹199 / month
                     </p>
                   </div>
                   <Link
                     href="/workouts"
                     aria-label="Explore workouts"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#B7F36B] text-[#123D2C] shadow-md transition-transform duration-300 group-hover/img:scale-110"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#B7F36B] text-[#123D2C] shadow-md transition-transform duration-300 group-hover/tilt:scale-110"
                   >
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
                 </div>
-              </ImageFrame>
-            </div>
+              </TiltImageFrame>
 
-            {/* Companion Stacked Frames */}
-            <div className="col-span-12 grid grid-cols-2 gap-3.5 sm:col-span-4 sm:grid-cols-1 sm:gap-4">
-              <ImageFrame
+              {/* Floating Athletic Pulse Motion-Graphic HUD */}
+              <div className="mt-3 sm:absolute sm:-left-6 sm:bottom-16 sm:z-20 sm:mt-0">
+                <AthleticPulseHud />
+              </div>
+            </motion.div>
+
+            <motion.div
+              style={{ y: secondaryY }}
+              className="col-span-12 grid grid-cols-2 gap-3.5 sm:col-span-4 sm:grid-cols-1 sm:gap-4"
+            >
+              <TiltImageFrame
                 src="/images/hero-runner-portrait.jpg"
                 alt="FITROOT sunrise park walking and running club"
-                aspectClassName="aspect-[4/4.5] sm:aspect-[4/4.8]"
+                aspectClassName="aspect-[4/4.4] sm:aspect-[4/4.9]"
                 sizes="(max-width: 640px) 50vw, 20vw"
               >
-                <div className="absolute inset-x-3.5 bottom-3.5 z-10 transition-transform duration-500 group-hover/img:-translate-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#B7F36B]">
+                <div className="absolute inset-x-3.5 bottom-3.5 z-10 transition-transform duration-500 group-hover/tilt:-translate-y-1">
+                  <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#B7F36B]">
                     Community
                   </p>
                   <p className="font-display text-sm font-bold text-white">
                     Walking Clubs
                   </p>
                 </div>
-              </ImageFrame>
+              </TiltImageFrame>
 
-              <ImageFrame
+              <TiltImageFrame
                 src="/images/nutrition-indian.jpg"
                 alt="Balanced Indian everyday nutrition guide"
-                aspectClassName="aspect-[4/4.5] sm:aspect-[4/3.8]"
+                aspectClassName="aspect-[4/4.4] sm:aspect-[4/3.9]"
                 sizes="(max-width: 640px) 50vw, 20vw"
               >
-                <div className="absolute inset-x-3.5 bottom-3.5 z-10 transition-transform duration-500 group-hover/img:-translate-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#B7F36B]">
+                <div className="absolute inset-x-3.5 bottom-3.5 z-10 transition-transform duration-500 group-hover/tilt:-translate-y-1">
+                  <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#B7F36B]">
                     Nutrition
                   </p>
                   <p className="font-display text-sm font-bold text-white">
                     Indian Thali
                   </p>
                 </div>
-              </ImageFrame>
-            </div>
-          </motion.div>
+              </TiltImageFrame>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -296,7 +316,12 @@ export function HomeExperience({
       />
 
       {/* =====================================================================
-          OUR THREE PILLARS — FULL-BLEED IMAGE-WRAPPED HOVER CARDS
+          INTERACTIVE ECOSYSTEM SHOWCASE (ACTION MOTION + CROSSFADE + SVG ORBIT)
+      ===================================================================== */}
+      <InteractiveEcosystemShowcase />
+
+      {/* =====================================================================
+          OUR THREE PILLARS — FULL-BLEED 3D-TILT IMAGE-WRAPPED CARDS
       ===================================================================== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <Reveal className="flex flex-wrap items-end justify-between gap-4">
@@ -312,39 +337,39 @@ export function HomeExperience({
             return (
               <StaggerItem key={pillar.title}>
                 <Link href={pillar.href} className="block">
-                  <ImageFrame
+                  <TiltImageFrame
                     src={pillar.image}
                     alt={pillar.title}
                     aspectClassName="aspect-[16/12] md:aspect-[4/5]"
                     sizes="(max-width: 768px) 100vw, 33vw"
                   >
                     <div className="absolute left-5 top-5 z-10 flex items-center gap-2">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 text-[#123D2C] backdrop-blur-md transition-transform duration-300 group-hover/img:scale-105">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/92 text-[#123D2C] backdrop-blur-md transition-transform duration-300 group-hover/tilt:scale-105">
                         <Icon className="h-4 w-4" />
                       </span>
-                      <span className="rounded-full bg-[#123D2C]/80 px-2.5 py-1 font-display text-[11px] font-bold text-[#B7F36B] backdrop-blur-sm">
+                      <span className="rounded-full bg-[#123D2C]/85 px-2.5 py-1 font-display text-[11px] font-extrabold text-[#B7F36B] backdrop-blur-sm">
                         {pillar.index}
                       </span>
                     </div>
 
-                    <div className="absolute inset-x-5 bottom-5 z-10 flex flex-col justify-end text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/img:-translate-y-1.5">
+                    <div className="absolute inset-x-5 bottom-5 z-10 flex flex-col justify-end text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tilt:-translate-y-1.5">
                       <h3 className="font-display text-2xl font-extrabold tracking-tight">
                         {pillar.title}
                       </h3>
                       <ul className="mt-3 space-y-1.5 text-xs font-medium text-[#E6EFE9]">
                         {pillar.points.map((pt) => (
                           <li key={pt} className="flex items-center gap-2">
-                            <span className="h-1 w-1 rounded-full bg-[#B7F36B]" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#B7F36B]" />
                             <span>{pt}</span>
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B7F36B]">
+                      <div className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#B7F36B]">
                         <span>{pillar.cta}</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/img:translate-x-1.5" />
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/tilt:translate-x-1.5" />
                       </div>
                     </div>
-                  </ImageFrame>
+                  </TiltImageFrame>
                 </Link>
               </StaggerItem>
             );
@@ -353,45 +378,58 @@ export function HomeExperience({
       </section>
 
       {/* =====================================================================
-          HOW FITROOT WORKS — ARCHITECTURAL DARK FOREST SPLIT
+          HOW FITROOT WORKS — KINETIC STEPS WITH ANIMATED CONNECTOR LINE
       ===================================================================== */}
-      <section className="border-y border-[#1D4E3A] bg-[#123D2C] text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
-          <Reveal className="space-y-6 lg:col-span-5">
-            <Badge variant="lime">4 Simple Steps</Badge>
-            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <section className="border-y border-[#DDE5DF] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <Reveal className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#123D2C] sm:text-4xl">
               How FITROOT Works
             </h2>
-            <ImageFrame
-              src="/images/studio-group-energy.jpg"
-              alt="FITROOT hybrid group conditioning pavilion"
-              aspectClassName="aspect-[16/11]"
-              sizes="(max-width: 1024px) 100vw, 42vw"
-              className="ring-white/15"
-            >
-              <div className="absolute bottom-4 left-4 z-10 rounded-full bg-[#123D2C]/85 px-3.5 py-1.5 text-xs font-semibold text-[#B7F36B] backdrop-blur-md">
-                Online Routines + City Sessions
-              </div>
-            </ImageFrame>
+            <Badge variant="soft">4 Simple Steps</Badge>
           </Reveal>
 
-          <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-            {steps.map((step) => (
-              <StaggerItem key={step.num}>
-                <div className="group h-full rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#B7F36B]/60 hover:bg-white/[0.08]">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#B7F36B] font-display text-sm font-extrabold text-[#123D2C] transition-transform duration-300 group-hover:scale-105">
-                    {step.num}
-                  </span>
-                  <h3 className="mt-5 font-display text-lg font-bold text-white">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#C7DDD0]">
-                    {step.detail}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
+          <div className="relative mt-10">
+            {/* Animated horizontal SVG progress path on desktop */}
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 top-12 hidden h-2 w-full lg:block"
+              preserveAspectRatio="none"
+              viewBox="0 0 1000 8"
+            >
+              <line x1="60" y1="4" x2="940" y2="4" stroke="#E2EAE4" strokeWidth="2" />
+              <motion.line
+                x1="60"
+                y1="4"
+                x2="940"
+                y2="4"
+                stroke="#123D2C"
+                strokeWidth="2.5"
+                initial={{ pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </svg>
+
+            <StaggerGrid className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {steps.map((step) => (
+                <StaggerItem key={step.num}>
+                  <Card className="fitroot-card-interactive group h-full rounded-3xl bg-[#F7F9F5] p-6 hover:bg-white">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123D2C] font-display text-sm font-extrabold text-[#B7F36B] shadow-sm transition-transform duration-300 group-hover:scale-110">
+                      {step.num}
+                    </span>
+                    <h3 className="mt-5 font-display text-lg font-bold text-[#17211B]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#4E5C54]">
+                      {step.detail}
+                    </p>
+                  </Card>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+          </div>
         </div>
       </section>
 
@@ -526,7 +564,7 @@ export function HomeExperience({
 
                       <Link
                         href="/community"
-                        className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#E6EFE9] text-sm font-semibold text-[#123D2C] transition-colors hover:bg-[#123D2C] hover:text-white"
+                        className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#E6EFE9] text-sm font-semibold text-[#123D2C] transition-colors hover:bg-[#123D2C] hover:text-white"
                       >
                         View & Register
                         <ArrowUpRight className="h-4 w-4" />
