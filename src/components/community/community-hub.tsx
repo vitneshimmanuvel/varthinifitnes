@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Calendar, CheckCircle2, Clock, ExternalLink, MapPin, Users, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ImageFrame } from "@/components/ui/motion";
 import { cn, formatDateTime, getTierRank } from "@/lib/utils";
 
 export interface EventItem {
@@ -129,15 +129,15 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 md:pb-0">
       {/* Top Tabs & City Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-[#DDE5DF] bg-white p-1">
+        <div className="inline-flex rounded-full border border-[#DDE5DF] bg-white p-1">
           <button
             type="button"
             onClick={() => setTab("upcoming")}
             className={cn(
-              "rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+              "rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
               tab === "upcoming"
                 ? "bg-[#123D2C] text-white"
                 : "text-[#4E5C54] hover:text-[#123D2C]"
@@ -149,13 +149,13 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
             type="button"
             onClick={() => setTab("registered")}
             className={cn(
-              "rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+              "rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
               tab === "registered"
                 ? "bg-[#123D2C] text-white"
                 : "text-[#4E5C54] hover:text-[#123D2C]"
             )}
           >
-            My Registered Events ({registeredCount})
+            My Registered ({registeredCount})
           </button>
         </div>
 
@@ -191,7 +191,7 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
       </div>
 
       {/* Category Chips */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {CATEGORIES.map((cat) => (
           <button
             key={cat.key}
@@ -212,7 +212,7 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
       {toast ? (
         <div
           className={cn(
-            "rounded-xl border px-4 py-3 text-sm font-medium",
+            "rounded-2xl border px-4 py-3 text-sm font-medium",
             toast.type === "ok"
               ? "border-[#B7F36B] bg-[#F2F7F4] text-[#123D2C]"
               : "border-red-200 bg-red-50 text-red-800"
@@ -223,7 +223,7 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
       ) : null}
 
       {displayed.length === 0 ? (
-        <Card className="p-12 text-center">
+        <Card className="rounded-3xl p-12 text-center">
           <p className="font-display text-lg font-bold text-[#123D2C]">
             {tab === "registered" ? "No registered events yet" : "No events match your filters"}
           </p>
@@ -248,29 +248,31 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
               (!isLoggedIn || getTierRank(userTier) < getTierRank(ev.requiredTier));
 
             return (
-              <Card key={ev.id} className="flex flex-col overflow-hidden">
-                <div className="relative aspect-[16/9] bg-[#E6EFE9]">
-                  <Image
-                    src={ev.imageUrl}
-                    alt={ev.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+              <Card
+                key={ev.id}
+                className="fitroot-card-interactive flex flex-col overflow-hidden rounded-3xl p-2.5"
+              >
+                <ImageFrame
+                  src={ev.imageUrl}
+                  alt={ev.title}
+                  aspectClassName="aspect-[16/9]"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="rounded-2xl"
+                >
+                  <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
                     <Badge variant="forest">{ev.category.replace(/_/g, " ")}</Badge>
                     {ev.requiredTier !== "FREE" ? (
                       <Badge variant="lime">{ev.requiredTier}</Badge>
                     ) : null}
                   </div>
-                  <div className="absolute right-3 top-3">
+                  <div className="absolute right-3 top-3 z-10">
                     <Badge variant={isFull ? "danger" : "lime"}>
                       {isFull ? "Full" : `${seatsLeft} / ${ev.capacity} seats left`}
                     </Badge>
                   </div>
-                </div>
+                </ImageFrame>
 
-                <div className="flex flex-1 flex-col p-6">
+                <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="font-display text-xl font-bold text-[#17211B]">
                       {ev.title}
@@ -287,7 +289,7 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
                     {ev.description}
                   </p>
 
-                  <div className="mt-4 space-y-2 rounded-xl bg-[#F7F9F5] p-4 text-xs font-medium text-[#38463E]">
+                  <div className="mt-4 space-y-2 rounded-2xl bg-[#F7F9F5] p-4 text-xs font-medium text-[#38463E]">
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 shrink-0 text-[#123D2C]" />
                       <span>{formatDateTime(ev.eventDate)}</span>
@@ -330,14 +332,14 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
                         variant="outline"
                         loading={busyId === ev.id}
                         onClick={() => handleCancel(ev.id)}
-                        className="w-full"
+                        className="w-full rounded-full"
                       >
                         Cancel Registration
                       </Button>
                     ) : tierLocked ? (
                       <Link
                         href={`/membership?plan=${ev.requiredTier}`}
-                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E6EFE9] text-sm font-semibold text-[#123D2C] hover:bg-[#D7E6DC]"
+                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#E6EFE9] text-sm font-semibold text-[#123D2C] hover:bg-[#D7E6DC]"
                       >
                         <Lock className="h-4 w-4" />
                         Requires {ev.requiredTier} Membership
@@ -348,7 +350,7 @@ export function CommunityHub({ initialEvents, isLoggedIn, userTier }: Props) {
                         disabled={isFull}
                         loading={busyId === ev.id}
                         onClick={() => handleRegister(ev.id)}
-                        className="w-full"
+                        className="w-full rounded-full"
                       >
                         {isFull ? "Event Full" : "Reserve Seat"}
                       </Button>

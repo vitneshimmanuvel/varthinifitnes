@@ -39,14 +39,14 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -54,6 +54,64 @@
   }
 }
 
+@keyframes fitrootMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes fitrootLoaderBar {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(90%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
 .animate-fade-up {
-  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fitroot-marquee {
+  animation: fitrootMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.fitroot-marquee:hover {
+  animation-play-state: paused;
+}
+
+.fitroot-loader-bar {
+  animation: fitrootLoaderBar 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Tactile architectural card hover */
+.fitroot-card-interactive {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.fitroot-card-interactive:hover {
+  transform: translateY(-4px);
+  border-color: rgba(18, 61, 44, 0.28);
+  box-shadow: 0 20px 44px -18px rgba(18, 61, 44, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fitroot-marquee,
+  .fitroot-loader-bar,
+  .animate-fade-up {
+    animation: none;
+  }
+  .fitroot-card-interactive:hover {
+    transform: none;
+  }
 }

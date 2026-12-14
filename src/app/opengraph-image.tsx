@@ -21,30 +21,38 @@ export default function OpengraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
           <div
             style={{
-              width: "52px",
-              height: "52px",
-              borderRadius: "14px",
+              width: "56px",
+              height: "56px",
+              borderRadius: "16px",
               background: "#B7F36B",
-              color: "#123D2C",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontWeight: 800,
-              fontSize: "28px",
             }}
           >
-            F
+            <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+              <path
+                d="M7 22.5V8.5C7 6.84315 8.34315 5.5 10 5.5H21.5L18.5 9.5H11V13H18.5L15.8 16.8H11V22.5H7Z"
+                fill="#123D2C"
+              />
+              <path
+                d="M15.8 22.5L21.5 14.5H24.5L18.8 22.5H15.8Z"
+                fill="#123D2C"
+                fillOpacity="0.45"
+              />
+            </svg>
           </div>
-          <span style={{ fontSize: "34px", fontWeight: 800, letterSpacing: "0.06em" }}>
-            FITROOT
-          </span>
+          <div style={{ display: "flex", fontSize: "38px", letterSpacing: "-0.03em" }}>
+            <span style={{ fontWeight: 800, color: "#FFFFFF" }}>FIT</span>
+            <span style={{ fontWeight: 600, color: "#B7F36B" }}>ROOT</span>
+          </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "900px" }}>
-          <div style={{ fontSize: "66px", fontWeight: 800, lineHeight: 1.08 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "920px" }}>
+          <div style={{ fontSize: "68px", fontWeight: 800, lineHeight: 1.04, letterSpacing: "-0.03em" }}>
             Your Fitness Journey Starts Here.
           </div>
           <div style={{ fontSize: "28px", color: "#B7F36B", fontWeight: 600 }}>

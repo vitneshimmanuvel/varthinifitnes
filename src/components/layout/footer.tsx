@@ -4,7 +4,7 @@ import { FitrootLogo } from "@/components/ui/logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#1D4E3A] bg-[#123D2C] text-[#E6EFE9]">
+    <footer className="border-t border-[#1D4E3A] bg-[#123D2C] pb-20 text-[#E6EFE9] md:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">

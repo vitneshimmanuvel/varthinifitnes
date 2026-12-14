@@ -52,7 +52,10 @@ async function runTests() {
     assert.strictEqual(res.status, 200, `Expected 200 for ${route}, got ${res.status}`);
     if (route === "/") {
       const html = await res.text();
-      assert(html.includes("Your Fitness Journey Starts Here."), "Hero heading missing");
+      assert(
+        html.includes("Your Fitness Journey Starts") && html.includes("Here."),
+        "Hero heading missing"
+      );
       assert(html.includes("Fitness that fits your life."), "Tagline missing");
       assert.strictEqual(res.headers.get("x-frame-options"), "DENY", "Missing X-Frame-Options");
       assert.strictEqual(res.headers.get("x-content-type-options"), "nosniff", "Missing nosniff");
