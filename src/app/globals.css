@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-forest-950: #0B261B;
+  --color-forest-900: #123D2C;
+  --color-forest-800: #1A523B;
+  --color-forest-700: #246B4E;
+  --color-forest-100: #E6EFE9;
+  --color-forest-50: #F2F7F4;
+
+  --color-lime-400: #B7F36B;
+  --color-lime-500: #9CE047;
+  --color-lime-100: #EEFCCE;
+
+  --color-canvas: #F7F9F5;
+  --color-surface: #FFFFFF;
+  --color-charcoal: #17211B;
+  --color-muted: #5A675F;
+  --color-border: #DDE5DF;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
