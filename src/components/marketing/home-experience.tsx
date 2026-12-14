@@ -12,6 +12,7 @@ import {
   Dumbbell,
   MapPin,
   Play,
+  Quote,
   Salad,
   Users,
 } from "lucide-react";
@@ -31,6 +32,7 @@ import {
   TiltImageFrame,
 } from "@/components/marketing/motion-graphics";
 import { FaqAccordion, type FaqItem } from "@/components/marketing/faq-accordion";
+import { Magnetic, trackSpotlight } from "@/components/ui/hover-effects";
 import { cn, formatDateTime, formatInr } from "@/lib/utils";
 
 export interface HomeWorkout {
@@ -184,21 +186,25 @@ export function HomeExperience({
             </p>
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+              <Magnetic>
               <Link
                 href={isLoggedIn ? "/dashboard" : "/signup"}
-                className="group inline-flex h-[54px] items-center justify-center gap-2.5 rounded-full bg-[#123D2C] px-7 text-sm font-bold text-white shadow-[0_14px_30px_-10px_rgba(18,61,44,0.58)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19503A] hover:shadow-[0_20px_40px_-10px_rgba(18,61,44,0.7)] active:scale-[0.98]"
+                className="group inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#123D2C] px-7 text-sm font-bold text-white shadow-[0_14px_30px_-10px_rgba(18,61,44,0.58)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19503A] hover:shadow-[0_20px_40px_-10px_rgba(18,61,44,0.7)] active:scale-[0.98]"
               >
                 Start Your Journey
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B7F36B] text-[#123D2C] transition-transform duration-300 group-hover:translate-x-1">
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-45" />
                 </span>
               </Link>
+              </Magnetic>
+              <Magnetic>
               <Link
                 href="/membership"
-                className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full border border-[#C3D2C7] bg-white px-7 text-sm font-bold text-[#123D2C] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#123D2C] hover:bg-[#F2F7F4]"
+                className="group inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-full border border-[#C3D2C7] bg-white px-7 text-sm font-bold text-[#123D2C] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#123D2C] hover:bg-[#F2F7F4]"
               >
-                Explore Memberships
+                <span className="fitroot-underline">Explore Memberships</span>
               </Link>
+              </Magnetic>
             </div>
 
             <div className="grid grid-cols-3 gap-3 border-t border-[#DCE5DE] pt-6 sm:gap-5">
@@ -209,8 +215,13 @@ export function HomeExperience({
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="fitroot-card-interactive rounded-2xl border border-[#DFE8E1] bg-white px-3.5 py-3.5 sm:px-4"
+                  onMouseMove={trackSpotlight}
+                  className="fitroot-card-interactive fitroot-spotlight group/stat relative overflow-hidden rounded-2xl border border-[#DFE8E1] bg-white px-3.5 py-3.5 sm:px-4"
                 >
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-[#B7F36B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/stat:scale-x-100"
+                  />
                   <p className="font-display text-xl font-extrabold text-[#123D2C] sm:text-2xl">
                     {stat.val}
                   </p>
@@ -415,8 +426,11 @@ export function HomeExperience({
             <StaggerGrid className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((step) => (
                 <StaggerItem key={step.num}>
-                  <Card className="fitroot-card-interactive group h-full rounded-3xl bg-[#F7F9F5] p-6 hover:bg-white">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123D2C] font-display text-sm font-extrabold text-[#B7F36B] shadow-sm transition-transform duration-300 group-hover:scale-110">
+                  <Card
+                    onMouseMove={trackSpotlight}
+                    className="fitroot-card-interactive fitroot-spotlight group h-full rounded-3xl bg-[#F7F9F5] p-6 hover:bg-white"
+                  >
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123D2C] font-display text-sm font-extrabold text-[#B7F36B] shadow-sm transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-[360deg] group-hover:scale-110 group-hover:bg-[#B7F36B] group-hover:text-[#123D2C]">
                       {step.num}
                     </span>
                     <h3 className="mt-5 font-display text-lg font-bold text-[#17211B]">
@@ -445,7 +459,7 @@ export function HomeExperience({
             href="/workouts"
             className="group inline-flex items-center gap-1.5 text-sm font-bold text-[#123D2C]"
           >
-            <span>View all</span>
+            <span className="fitroot-underline">View all</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </Reveal>
@@ -454,7 +468,10 @@ export function HomeExperience({
           {workouts.map((workout) => (
             <StaggerItem key={workout.id}>
               <Link href={`/workouts/${workout.slug}`} className="group block h-full">
-                <Card className="fitroot-card-interactive flex h-full flex-col overflow-hidden rounded-3xl p-2.5">
+                <Card
+                  onMouseMove={trackSpotlight}
+                  className="fitroot-card-interactive fitroot-spotlight flex h-full flex-col overflow-hidden rounded-3xl p-2.5"
+                >
                   <ImageFrame
                     src={workout.thumbnailUrl}
                     alt={workout.title}
@@ -508,7 +525,7 @@ export function HomeExperience({
               href="/community"
               className="group inline-flex items-center gap-1.5 text-sm font-bold text-[#123D2C]"
             >
-              <span>All events</span>
+              <span className="fitroot-underline">All events</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </Reveal>
@@ -519,7 +536,10 @@ export function HomeExperience({
               const fillPct = Math.min(100, Math.round((ev.bookedSeats / Math.max(1, ev.capacity)) * 100));
               return (
                 <StaggerItem key={ev.id}>
-                  <Card className="fitroot-card-interactive flex h-full flex-col overflow-hidden rounded-3xl p-2.5">
+                  <Card
+                    onMouseMove={trackSpotlight}
+                    className="fitroot-card-interactive fitroot-spotlight group flex h-full flex-col overflow-hidden rounded-3xl p-2.5"
+                  >
                     <ImageFrame
                       src={ev.imageUrl}
                       alt={ev.title}
@@ -556,7 +576,7 @@ export function HomeExperience({
                       <div className="mt-4">
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E6EFE9]">
                           <div
-                            className="h-full rounded-full bg-[#123D2C]"
+                            className="h-full rounded-full bg-[#123D2C] transition-colors duration-500 group-hover:bg-[#9CE047]"
                             style={{ width: `${fillPct}%` }}
                           />
                         </div>
@@ -564,10 +584,10 @@ export function HomeExperience({
 
                       <Link
                         href="/community"
-                        className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#E6EFE9] text-sm font-semibold text-[#123D2C] transition-colors hover:bg-[#123D2C] hover:text-white"
+                        className="group/btn mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#E6EFE9] text-sm font-semibold text-[#123D2C] transition-all duration-300 hover:bg-[#123D2C] hover:text-white active:scale-[0.98]"
                       >
                         View & Register
-                        <ArrowUpRight className="h-4 w-4" />
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
                       </Link>
                     </div>
                   </Card>
@@ -590,7 +610,7 @@ export function HomeExperience({
             href="/membership"
             className="group inline-flex items-center gap-1.5 text-sm font-bold text-[#123D2C]"
           >
-            <span>Compare plans & yearly savings</span>
+            <span className="fitroot-underline">Compare plans & yearly savings</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </Reveal>
@@ -599,8 +619,9 @@ export function HomeExperience({
           {memberships.map((plan) => (
             <StaggerItem key={plan.id}>
               <Card
+                onMouseMove={trackSpotlight}
                 className={cn(
-                  "fitroot-card-interactive flex h-full flex-col rounded-3xl p-7",
+                  "fitroot-card-interactive fitroot-spotlight fitroot-sheen group flex h-full flex-col rounded-3xl p-7",
                   plan.isHighlighted
                     ? "border-2 border-[#123D2C] bg-[#123D2C] text-white shadow-xl"
                     : "bg-white"
@@ -646,14 +667,14 @@ export function HomeExperience({
                 <Link
                   href={plan.tier === "FREE" ? "/signup" : `/membership?plan=${plan.tier}`}
                   className={cn(
-                    "mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold transition-all",
+                    "relative z-10 mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold transition-all duration-300 active:scale-[0.98]",
                     plan.isHighlighted
                       ? "bg-[#B7F36B] text-[#123D2C] hover:bg-[#A5EA4D]"
                       : "bg-[#123D2C] text-white hover:bg-[#1A523B]"
                   )}
                 >
                   {plan.tier === "FREE" ? "Start Free" : `Choose ${plan.name}`}
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
                 </Link>
               </Card>
             </StaggerItem>
@@ -676,8 +697,14 @@ export function HomeExperience({
           <StaggerGrid className="mt-8 grid gap-6 md:grid-cols-3">
             {testimonials.map((t) => (
               <StaggerItem key={t.name}>
-                <Card className="fitroot-card-interactive flex h-full flex-col justify-between rounded-3xl p-6">
-                  <p className="text-sm leading-relaxed text-[#24322A]">“{t.quote}”</p>
+                <Card
+                  onMouseMove={trackSpotlight}
+                  className="fitroot-card-interactive fitroot-spotlight group flex h-full flex-col justify-between rounded-3xl p-6"
+                >
+                  <div>
+                    <Quote className="h-7 w-7 text-[#B7F36B] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-12 group-hover:scale-125 group-hover:text-[#123D2C]" />
+                    <p className="mt-3 text-sm leading-relaxed text-[#24322A]">“{t.quote}”</p>
+                  </div>
                   <div className="mt-6 flex items-center justify-between border-t border-[#E6ECE7] pt-4">
                     <div>
                       <p className="font-display text-sm font-bold text-[#123D2C]">{t.name}</p>
