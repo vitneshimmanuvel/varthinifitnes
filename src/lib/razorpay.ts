@@ -1,12 +1,24 @@
 import crypto from "crypto";
 import Razorpay from "razorpay";
 
+export type RazorpayMode = "live" | "demo" | "unconfigured";
+
 export function isRazorpayConfigured(): boolean {
   return Boolean(
     process.env.RAZORPAY_KEY_ID &&
       process.env.RAZORPAY_KEY_SECRET &&
       process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
   );
+}
+
+export function isRazorpayDemoMode(): boolean {
+  return !isRazorpayConfigured() && process.env.RAZORPAY_DEMO_MODE === "true";
+}
+
+export function getRazorpayPaymentMode(): RazorpayMode {
+  if (isRazorpayConfigured()) return "live";
+  if (isRazorpayDemoMode()) return "demo";
+  return "unconfigured";
 }
 
 export function getRazorpayClient(): Razorpay {
@@ -25,13 +37,32 @@ export function getRazorpayClient(): Razorpay {
   });
 }
 
+function getDemoHmacSecret(): string {
+  const base = process.env.SESSION_SECRET || "fitroot-demo-razorpay-fallback-secret";
+  return crypto.createHash("sha256").update(`${base}:razorpay_demo_v1`).digest("hex");
+}
+
+export function createDemoPaymentSignature(orderId: string, paymentId: string): string {
+  return crypto
+    .createHmac("sha256", getDemoHmacSecret())
+    .update(`${orderId}|${paymentId}`)
+    .digest("hex");
+}
+
 export function verifyRazorpayPaymentSignature(params: {
   orderId: string;
   paymentId: string;
   signature: string;
 }): boolean {
-  const secret = process.env.RAZORPAY_KEY_SECRET;
-  if (!secret) return false;
+  let secret: string | undefined;
+
+  if (isRazorpayConfigured()) {
+    secret = process.env.RAZORPAY_KEY_SECRET;
+  } else if (isRazorpayDemoMode() && params.orderId.startsWith("order_demo_")) {
+    secret = getDemoHmacSecret();
+  }
+
+  if (!secret || !params.signature) return false;
 
   const expected = crypto
     .createHmac("sha256", secret)

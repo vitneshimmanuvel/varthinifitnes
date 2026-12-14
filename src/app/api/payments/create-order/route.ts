@@ -1,7 +1,8 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { AuthError, requireUser } from "@/lib/auth";
-import { getRazorpayClient, isRazorpayConfigured } from "@/lib/razorpay";
+import { getRazorpayClient, getRazorpayPaymentMode } from "@/lib/razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createOrderSchema } from "@/lib/validations";
 
@@ -16,11 +17,12 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!isRazorpayConfigured()) {
+    const mode = getRazorpayPaymentMode();
+    if (mode === "unconfigured") {
       return NextResponse.json(
         {
           error:
-            "Razorpay is not configured in this environment. Add RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, and NEXT_PUBLIC_RAZORPAY_KEY_ID to enable live payments.",
+            "Razorpay is not configured in this environment. Add RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, and NEXT_PUBLIC_RAZORPAY_KEY_ID for live payments, or set RAZORPAY_DEMO_MODE=true for sandbox testing.",
           missingEnvVars: [
             "RAZORPAY_KEY_ID",
             "RAZORPAY_KEY_SECRET",
@@ -59,6 +61,40 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid plan price." }, { status: 400 });
     }
 
+    const planName = `FITROOT ${membership.name} (${parsed.data.billingCycle})`;
+
+    if (mode === "demo") {
+      const demoOrderId = `order_demo_${crypto.randomBytes(8).toString("hex")}`;
+
+      await prisma.payment.create({
+        data: {
+          userId: user.id,
+          membershipTier: membership.tier,
+          billingCycle: parsed.data.billingCycle,
+          amountInr,
+          amountPaise,
+          currency: "INR",
+          status: "CREATED",
+          razorpayOrderId: demoOrderId,
+        },
+      });
+
+      return NextResponse.json({
+        mode: "demo",
+        orderId: demoOrderId,
+        amountPaise,
+        amountInr,
+        currency: "INR",
+        planName,
+        tier: membership.tier,
+        billingCycle: parsed.data.billingCycle,
+        prefill: {
+          name: user.name,
+          email: user.email,
+        },
+      });
+    }
+
     const razorpay = getRazorpayClient();
     const receipt = `fr_${user.id.slice(-8)}_${Date.now()}`;
     const order = await razorpay.orders.create({
@@ -86,12 +122,15 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({
+      mode: "live",
       orderId: order.id,
       amountPaise,
       amountInr,
       currency: "INR",
       keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-      planName: `FITROOT ${membership.name} (${parsed.data.billingCycle})`,
+      planName,
+      tier: membership.tier,
+      billingCycle: parsed.data.billingCycle,
       prefill: {
         name: user.name,
         email: user.email,

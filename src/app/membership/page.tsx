@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { isRazorpayConfigured } from "@/lib/razorpay";
+import { getRazorpayPaymentMode } from "@/lib/razorpay";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { MembershipCheckout } from "@/components/membership/membership-checkout";
@@ -46,7 +46,7 @@ export default async function MembershipPage() {
           }))}
           currentTier={user?.activeTier ?? null}
           isLoggedIn={Boolean(user)}
-          razorpayReady={isRazorpayConfigured()}
+          paymentMode={getRazorpayPaymentMode()}
         />
       </main>
       <Footer />
